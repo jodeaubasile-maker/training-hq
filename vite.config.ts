@@ -11,7 +11,13 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
-      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'], navigateFallback: 'index.html' },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
+        globIgnores: ['ocr/**'],
+        navigateFallback: 'index.html',
+        // The text-recognition engine (~5 MB) is cached on first use, then works offline.
+        runtimeCaching: [{ urlPattern: /\/ocr\//, handler: 'CacheFirst', options: { cacheName: 'ocr-engine', expiration: { maxEntries: 10 } } }],
+      },
       manifest: {
         name: 'TRAINING HQ',
         short_name: 'TRAINING HQ',

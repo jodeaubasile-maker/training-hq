@@ -43,7 +43,7 @@ export type Ride = Base & {
   intensity: 'easy' | 'moderate' | 'hard' | null; calories: N; indoor: boolean; notes: string; pendingDetails?: boolean; startedAt?: string | null;
 };
 
-export type BodyMetric = Base & { at: string; date: DayKey; weightKg: N; bodyFatPct: N; muscleKg: N; leanKg: N; visceral: N; waterPct: N; boneKg: N };
+export type BodyMetric = Base & { at: string; date: DayKey; weightKg: N; bodyFatPct: N; muscleKg: N; leanKg: N; visceral: N; waterPct: N; boneKg: N; /** v2: muscle as % of body weight, as some scales report it. Never converted to kg. */ musclePct?: N };
 
 export type DailyHealth = Base & { date: DayKey; steps: N; walkRunKm: N; activeKcal: N; restingKcal: N; restingHr: N; hrvMs: N; sleepH: N };
 

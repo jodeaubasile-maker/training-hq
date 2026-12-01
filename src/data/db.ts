@@ -27,6 +27,26 @@ export const SCHEMAS: Record<number, Record<string, string>> = {
     importLog: 'id, at',
     migrationSnapshots: 'id, at',
   },
+  // v2: body measurements gain optional musclePct (no index change).
+  2: {
+    profile: 'id',
+    settings: 'id',
+    exercises: 'id, name',
+    templates: 'id',
+    gymSessions: 'id, date, status, templateId',
+    runs: 'id, date, type',
+    rides: 'id, date',
+    bodyMetrics: 'id, date, at',
+    dailyHealth: 'id, date, source',
+    foods: 'id, name, barcode',
+    meals: 'id, date',
+    water: 'id, date',
+    checkins: 'id, date',
+    weeklyTemplate: 'id',
+    plan: 'id, date',
+    importLog: 'id, at',
+    migrationSnapshots: 'id, at',
+  },
 };
 export const SCHEMA_VERSION = Math.max(...Object.keys(SCHEMAS).map(Number));
 

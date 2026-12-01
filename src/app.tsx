@@ -3,6 +3,7 @@ import { match, useRoute, type Route } from './router';
 import { PermissionsScreen, SettingsScreen } from './screens/settings/Settings';
 import { Progress } from './screens/progress/Progress';
 import { Overview } from './screens/overview/Overview';
+import { ScreenshotImport } from './screens/health/ScreenshotImport';
 import { HealthSync } from './screens/health/HealthSync';
 import { HealthHome } from './screens/health/HealthHome';
 import { NutritionHome } from './screens/nutrition/NutritionHome';
@@ -31,6 +32,7 @@ export const routes: RouteDef[] = [
   ['/training/ride/:id', (p) => <RideLogScreen id={p.id} />],
   ['/health', () => <HealthHome />],
   ['/health/sync', () => <HealthSync />],
+  ['/health/screenshots', () => <ScreenshotImport />],
   ['/nutrition', () => <NutritionHome />],
   ['/progress', () => <Progress />],
   ['/settings', () => <SettingsScreen />],

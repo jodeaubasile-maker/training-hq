@@ -12,12 +12,12 @@ describe('db', () => {
     await openDb();
     await repo(db.runs).put({ date: '2026-12-01', distanceKm: 5, durationSec: 1500 } as never);
     db.close();
-    const v2 = { ...SCHEMAS, 2: { ...SCHEMAS[1], extraTestStore: 'id' } };
-    const upgraded = await openDb(v2);
-    expect(upgraded.verno).toBe(2);
+    const next = { ...SCHEMAS, 3: { ...SCHEMAS[2], extraTestStore: 'id' } };
+    const upgraded = await openDb(next);
+    expect(upgraded.verno).toBe(3);
     const snaps = await upgraded.migrationSnapshots.toArray();
     expect(snaps).toHaveLength(1);
-    expect(snaps[0].fromVersion).toBe(1);
+    expect(snaps[0].fromVersion).toBe(2);
     expect(snaps[0].json).toContain('"distanceKm":5');
   });
 

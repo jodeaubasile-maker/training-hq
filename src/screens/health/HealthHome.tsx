@@ -14,7 +14,7 @@ import { CheckInCard } from './CheckIn';
 import { BodyMetricSheet, DailySheet } from './forms';
 import { useToday } from '../../ui/useToday';
 
-const pointsOf = (rows: BodyMetric[], k: 'weightKg' | 'bodyFatPct' | 'muscleKg'): Point[] =>
+const pointsOf = (rows: BodyMetric[], k: 'weightKg' | 'bodyFatPct' | 'muscleKg' | 'musclePct' | 'waterPct'): Point[] =>
   rows.filter((r) => r[k] !== null && r[k] !== undefined).map((r) => ({ date: r.date, value: r[k]! }));
 
 const xLabel = (range: Range) => (key: string) => (range === 'D' || range === 'W' ? formatDay(key, 'dm') : range === 'M' ? monthName(key) : key);
@@ -58,6 +58,7 @@ export function HealthHome() {
   if (!data) return null;
   const { body, daily, prof } = data;
   const weight = pointsOf(body, 'weightKg'), fat = pointsOf(body, 'bodyFatPct'), muscle = pointsOf(body, 'muscleKg');
+  const musclePct = pointsOf(body, 'musclePct'), water = pointsOf(body, 'waterPct');
   const latestWeight = weight.length ? weight[weight.length - 1].value : null;
   const dayKeys = Object.keys(daily).sort();
   const latestDaily = (k: DailyField) => { for (let i = dayKeys.length - 1; i >= 0; i--) { const v = daily[dayKeys[i]][k]; if (v !== null) return { v, date: dayKeys[i], src: daily[dayKeys[i]].sources[k] }; } return null; };
@@ -68,7 +69,7 @@ export function HealthHome() {
   };
   return (
     <>
-      <Header title="Health" action={<a class="btn sm" href="#/health/sync"><IconSync /> Sync</a>} />
+      <Header title="Health" action={<div class="row" style={{ gap: 6 }}><a class="btn sm primary" href="#/health/screenshots" aria-label="Import screenshots">Screenshots</a><a class="btn sm" href="#/health/sync"><IconSync /> Sync</a></div>} />
       <div class="stack">
         <CheckInCard />
         <Section title="Body composition" action={<button class="btn sm" onClick={() => setAddBody(true)}><IconPlus /> Add measurement</button>}>
@@ -76,12 +77,15 @@ export function HealthHome() {
             <BodyCard id="weight" label="Weight" unit="kg" pts={weight} goodWhen="down" color="var(--accent)" todayKey={t} />
             <BodyCard id="bodyFat" label="Body fat" unit="%" pts={fat} goodWhen="down" color="var(--nutrition)" todayKey={t} />
             <BodyCard id="muscle" label="Muscle mass" unit="kg" pts={muscle} goodWhen="up" color="var(--strength)" todayKey={t} />
+            <BodyCard id="musclePct" label="Muscle (scale %)" unit="%" pts={musclePct} goodWhen="up" color="var(--strength)" todayKey={t} />
+            <BodyCard id="water" label="Water" unit="%" pts={water} goodWhen="up" color="var(--sleep)" todayKey={t} />
             <Card testId="card-bmi" class="tight"><Stat size="sm" value={latestWeight && prof ? fmt(bmi(latestWeight, prof.heightCm)) : null} label="BMI" caption="Calculated from weight and height" /></Card>
           </div>
           <Segmented label="Range" value={range} onChange={setRange} options={[{ value: 'D', label: 'Day' }, { value: 'W', label: 'Week' }, { value: 'M', label: 'Month' }, { value: 'Y', label: 'Year' }]} />
           <Card title="Weight (kg)">{chart(weight, 'var(--accent)', 'Weight')}</Card>
           <Card title="Body fat (%)">{chart(fat, 'var(--nutrition)', 'Body fat')}</Card>
           <Card title="Muscle mass (kg)">{chart(muscle, 'var(--strength)', 'Muscle mass')}</Card>
+          {musclePct.length > 0 && <Card title="Muscle (% from your scale)">{chart(musclePct, 'var(--strength)', 'Muscle %')}</Card>}
           <Card title="Weight vs body fat">
             {weight.length && fat.length ? (
               <>
@@ -115,7 +119,7 @@ export function HealthHome() {
               {[...body].reverse().slice(0, 20).map((m) => (
                 <button type="button" class="item" style={{ background: 'none', border: 0, borderBottom: '1px solid var(--border)', textAlign: 'left', width: '100%' }} onClick={() => setEditing(m)}>
                   <div style={{ flex: 1 }}>
-                    <div class="num" style={{ fontWeight: 650 }}>{[m.weightKg !== null ? `${fmt(m.weightKg)} kg` : null, m.bodyFatPct !== null ? `${fmt(m.bodyFatPct)} %` : null, m.muscleKg !== null ? `${fmt(m.muscleKg)} kg muscle` : null].filter(Boolean).join(' · ') || 'Other metrics'}</div>
+                    <div class="num" style={{ fontWeight: 650 }}>{[m.weightKg !== null ? `${fmt(m.weightKg)} kg` : null, m.bodyFatPct !== null ? `${fmt(m.bodyFatPct)} %` : null, m.muscleKg !== null ? `${fmt(m.muscleKg)} kg muscle` : null, m.musclePct != null ? `${fmt(m.musclePct, 0)} % muscle` : null, m.waterPct != null ? `${fmt(m.waterPct)} % water` : null].filter(Boolean).join(' · ') || 'Other metrics'}</div>
                     <div class="xs muted">{formatDay(m.date)} · {m.source === 'apple-health' ? 'Apple Health' : m.source === 'seed' ? 'Starting baseline' : 'Manual'}</div>
                   </div>
                   <IconChevron />
