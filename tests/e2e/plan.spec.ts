@@ -11,6 +11,7 @@ test('plan shows today and an edit persists', async ({ page }) => {
   await page.getByTestId('plan-day-2026-12-10').click();
   await page.getByLabel('Run distance (km)').fill('7,5');
   await page.getByRole('button', { name: 'Save day' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await page.reload();
   await go(page, '#/training?tab=plan');
   await expect(page.getByTestId('plan-day-2026-12-10')).toContainText('7.5 km');
