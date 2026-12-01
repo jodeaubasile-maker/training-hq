@@ -3,9 +3,10 @@ import { navigate } from '../../router';
 import { Header, Segmented } from '../../ui/kit';
 import { GymPane } from './GymPane';
 import { BikePane, RunPane } from './RunPane';
+import { PlanPane } from './PlanPane';
 
 export type TrainingTab = 'gym' | 'run' | 'bike' | 'plan';
-const panes: Record<TrainingTab, (() => JSX.Element | null) | undefined> = { gym: GymPane, run: RunPane, bike: BikePane, plan: undefined };
+const panes: Record<TrainingTab, (() => JSX.Element | null) | undefined> = { gym: GymPane, run: RunPane, bike: BikePane, plan: PlanPane };
 
 export function TrainingHome({ tab }: { tab: TrainingTab }) {
   const Pane = panes[tab];

@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { App } from './app';
 import { openDb } from './data/db';
 import { seedIfEmpty } from './data/seed';
+import './data/plan';
 import './ui/tokens.css';
 import './ui/base.css';
 
