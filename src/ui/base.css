@@ -116,3 +116,7 @@ textarea.input { padding: 12px 14px; min-height: 80px; resize: vertical; }
 .chart text { fill: var(--faint); font-size: 10px; font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.btn svg, .icon-btn svg, .banner svg, .card svg.ico { width: 20px; height: 20px; flex: none; }
+.btn.sm svg { width: 16px; height: 16px; }
+.item > svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
+.kv { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }

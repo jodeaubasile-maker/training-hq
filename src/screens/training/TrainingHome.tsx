@@ -1,13 +1,14 @@
-import type { ComponentChildren } from 'preact';
+import type { JSX } from 'preact';
 import { navigate } from '../../router';
 import { Header, Segmented } from '../../ui/kit';
 import { GymPane } from './GymPane';
+import { BikePane, RunPane } from './RunPane';
 
 export type TrainingTab = 'gym' | 'run' | 'bike' | 'plan';
-export const trainingPanes: Partial<Record<TrainingTab, () => ComponentChildren>> = {};
+const panes: Record<TrainingTab, (() => JSX.Element | null) | undefined> = { gym: GymPane, run: RunPane, bike: BikePane, plan: undefined };
 
 export function TrainingHome({ tab }: { tab: TrainingTab }) {
-  const Pane = tab === 'gym' ? GymPane : trainingPanes[tab];
+  const Pane = panes[tab];
   return (
     <>
       <Header title="Training" />
