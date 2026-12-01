@@ -46,7 +46,7 @@ export function LineChart({ series, height = 160, yFormat = (v: number) => Strin
           </g>
         );
       })}
-      {xFormat && [xd[0], xd[1]].map((v, i) => <text x={i ? W - R : L} y={H - 4} text-anchor={i ? 'end' : 'start'}>{xFormat(v)}</text>)}
+      {xFormat && (Math.min(...xs) === Math.max(...xs) ? [xd[0]] : [xd[0], xd[1]]).map((v, i) => <text x={i ? W - R : L} y={H - 4} text-anchor={i ? 'end' : 'start'}>{xFormat(v)}</text>)}
     </svg>
   );
 }
