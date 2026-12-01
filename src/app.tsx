@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { match, useRoute, type Route } from './router';
 import { HealthHome } from './screens/health/HealthHome';
+import { NutritionHome } from './screens/nutrition/NutritionHome';
 import { GymSessionScreen } from './screens/training/GymSession';
 import { GymSummary } from './screens/training/GymSummary';
 import { IntervalRunScreen } from './screens/training/IntervalRun';
@@ -26,7 +27,7 @@ export const routes: RouteDef[] = [
   ['/training/ride/new', () => <RideLogScreen />],
   ['/training/ride/:id', (p) => <RideLogScreen id={p.id} />],
   ['/health', () => <HealthHome />],
-  ['/nutrition', () => <Header title="Nutrition" />],
+  ['/nutrition', () => <NutritionHome />],
   ['/progress', () => <Header title="Progress" />],
   ['/settings', () => <Header title="Settings" />],
 ];

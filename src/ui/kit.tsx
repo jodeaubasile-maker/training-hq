@@ -53,8 +53,8 @@ export function Ring({ value, max, size = 120, stroke = 12, color = 'var(--accen
     <div style={{ position: 'relative', width: size, height: size, flex: 'none' }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--card-2)" stroke-width={stroke} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={over ? 'var(--nutrition)' : color} stroke-width={stroke}
-          stroke-linecap="round" stroke-dasharray={`${c * frac} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+        {frac > 0 && <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={over ? 'var(--nutrition)' : color} stroke-width={stroke}
+          stroke-linecap="round" stroke-dasharray={`${c * frac} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />}
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>{children}</div>
     </div>
