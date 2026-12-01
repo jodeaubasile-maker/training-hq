@@ -1,4 +1,3 @@
-import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { db } from '../../data/db';
 import { profile } from '../../data/queries';
@@ -11,9 +10,8 @@ import { LineChart } from '../../ui/charts/LineChart';
 import { Sparkline } from '../../ui/charts/Sparkline';
 import { IconChevron, IconPlus, IconSync } from '../../ui/icons';
 import { Card, Delta, EmptyState, Header, Section, Segmented, Stat } from '../../ui/kit';
+import { CheckInCard } from './CheckIn';
 import { BodyMetricSheet, DailySheet } from './forms';
-
-export const HEALTH_SLOTS: { top?: ComponentChildren } = {};
 
 const pointsOf = (rows: BodyMetric[], k: 'weightKg' | 'bodyFatPct' | 'muscleKg'): Point[] =>
   rows.filter((r) => r[k] !== null && r[k] !== undefined).map((r) => ({ date: r.date, value: r[k]! }));
@@ -71,7 +69,7 @@ export function HealthHome() {
     <>
       <Header title="Health" action={<a class="btn sm" href="#/health/sync"><IconSync /> Sync</a>} />
       <div class="stack">
-        {HEALTH_SLOTS.top}
+        <CheckInCard />
         <Section title="Body composition" action={<button class="btn sm" onClick={() => setAddBody(true)}><IconPlus /> Add measurement</button>}>
           <div class="grid2">
             <BodyCard id="weight" label="Weight" unit="kg" pts={weight} goodWhen="down" color="var(--accent)" todayKey={t} />

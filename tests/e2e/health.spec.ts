@@ -27,3 +27,13 @@ test('manual daily metrics show with a source badge', async ({ page }) => {
   await expect(page.getByTestId('card-restingHr')).toContainText('54');
   await expect(page.getByTestId('card-restingHr')).toContainText('Manual');
 });
+
+test('morning check-in gives a reasoned suggestion', async ({ page }) => {
+  await fresh(page);
+  await go(page, '#/health');
+  const card = page.getByTestId('checkin');
+  await card.getByRole('button', { name: 'Soreness 4' }).click();
+  await card.getByRole('button', { name: 'Save check-in' }).click();
+  await expect(card).toContainText('Reduce intensity');
+  await expect(card).toContainText('Soreness 4/5');
+});
