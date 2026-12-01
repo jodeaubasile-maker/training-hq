@@ -3,7 +3,7 @@ import { db } from '../../data/db';
 import { profile } from '../../data/queries';
 import { useLive } from '../../data/repos';
 import type { BodyMetric } from '../../data/types';
-import { formatDay, keyToDate, monthName, today } from '../../domain/dates';
+import { formatDay, keyToDate, monthName } from '../../domain/dates';
 import { fmt, fmtInt } from '../../domain/numbers';
 import { bmi, bucket, mergeDaily, trendSummary, type DailyField, type Point, type Range } from '../../domain/trend';
 import { LineChart } from '../../ui/charts/LineChart';
@@ -12,6 +12,7 @@ import { IconChevron, IconPlus, IconSync } from '../../ui/icons';
 import { Card, Delta, EmptyState, Header, Section, Segmented, Stat } from '../../ui/kit';
 import { CheckInCard } from './CheckIn';
 import { BodyMetricSheet, DailySheet } from './forms';
+import { useToday } from '../../ui/useToday';
 
 const pointsOf = (rows: BodyMetric[], k: 'weightKg' | 'bodyFatPct' | 'muscleKg'): Point[] =>
   rows.filter((r) => r[k] !== null && r[k] !== undefined).map((r) => ({ date: r.date, value: r[k]! }));
@@ -44,7 +45,7 @@ const DAILY: { k: DailyField; label: string; unit: string; f: (v: number) => str
 ];
 
 export function HealthHome() {
-  const t = today();
+  const t = useToday();
   const [range, setRange] = useState<Range>('W');
   const [addBody, setAddBody] = useState(false);
   const [addDaily, setAddDaily] = useState(false);

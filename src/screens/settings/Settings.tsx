@@ -1,17 +1,21 @@
 import { useState } from 'preact/hooks';
-import { backupDue, backupFileName, CATEGORIES, deleteCategory, deleteEverything, exportAll, hasUserData, restore, validateBackup, type Backup, type Category } from '../../data/backup';
+import { backupDue, backupFileName, buildBackup, CATEGORIES, deleteCategory, deleteEverything, hasUserData, markBackedUp, restore, validateBackup, type Backup, type Category } from '../../data/backup';
 import { db } from '../../data/db';
 import { useLive } from '../../data/repos';
 import { IconBack, IconChevron } from '../../ui/icons';
 import { Card, Section, Sheet } from '../../ui/kit';
 
-async function download(b: Backup) {
-  const blob = new Blob([JSON.stringify(b, null, 1)], { type: 'application/json' });
+/**
+ * Saves a backup file. Called synchronously from the tap (no await before share) so iOS keeps
+ * the user activation and shows the share sheet (Save to Files / iCloud). Returns true when saved.
+ */
+function saveBackup(b: Backup): Promise<boolean> {
   const name = backupFileName();
+  const blob = new Blob([JSON.stringify(b, null, 1)], { type: 'application/json' });
   const file = new File([blob], name, { type: 'application/json' });
   const nav = navigator as Navigator & { canShare?: (d: unknown) => boolean };
   if (nav.share && nav.canShare?.({ files: [file] }) && /iPhone|iPad/.test(navigator.userAgent)) {
-    try { await nav.share({ files: [file], title: 'TRAINING HQ backup' }); return; } catch { /* fall back to download */ }
+    return nav.share({ files: [file], title: 'TRAINING HQ backup' }).then(() => true, () => false);
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -19,6 +23,7 @@ async function download(b: Backup) {
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  return Promise.resolve(true);
 }
 
 export function BackupBanner() {
@@ -47,6 +52,8 @@ function Confirm({ open, title, body, action, onClose, onConfirm }: { open: bool
 
 export function SettingsScreen() {
   const settings = useLive(() => db.settings.get('app'), []);
+  const prepared = useLive(buildBackup, []);
+  const snaps = useLive(() => db.migrationSnapshots.orderBy('at').reverse().toArray(), []);
   const [pending, setPending] = useState<Backup | null>(null);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
@@ -73,7 +80,7 @@ export function SettingsScreen() {
         <Card>
           <div class="small muted" style={{ marginBottom: 12 }}>Everything is stored only on this device. No account, no cloud. Back up regularly to Files or iCloud Drive.
             {settings?.lastBackupAt ? <> Last backup: {new Date(settings.lastBackupAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}.</> : ' No backup yet.'}</div>
-          <button class="btn primary block" onClick={async () => download(await exportAll())}>Export backup</button>
+          <button class="btn primary block" disabled={!prepared} onClick={() => { if (prepared) void saveBackup(prepared).then((ok) => { if (ok) void markBackedUp(); else setError('Backup was not saved. Try again and choose “Save to Files”.'); }); }}>Export backup</button>
           <label class="btn block" style={{ marginTop: 8, cursor: 'pointer' }}>
             Restore from backup
             <input type="file" accept=".json,application/json" aria-label="Choose backup file" style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }} onChange={(e) => { onFile((e.target as HTMLInputElement).files?.[0]); (e.target as HTMLInputElement).value = ''; }} />
@@ -91,6 +98,22 @@ export function SettingsScreen() {
           {done && <div class="banner" style={{ marginTop: 10 }} data-testid="restore-done">{done}</div>}
         </Card>
       </Section>
+
+      {(snaps?.length ?? 0) > 0 && (
+        <Section title="Safety copies">
+          <Card class="tight">
+            <div class="xs muted" style={{ padding: '4px 0 6px' }}>Kept automatically before a replace or an app upgrade (last 3).</div>
+            <div class="list">
+              {snaps!.map((sn) => (
+                <div class="item">
+                  <span style={{ flex: 1 }} class="small">{new Date(sn.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                  <button class="btn sm" onClick={() => { const v = validateBackup(JSON.parse(sn.json)); if (v.ok) setPending(v.backup); else setError(v.error); scrollTo(0, 0); }}>Use…</button>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </Section>
+      )}
 
       <Section title="Connections & privacy">
         <Card class="tight">
@@ -128,8 +151,8 @@ export function SettingsScreen() {
       </Section>
 
       <Confirm open={replace} onClose={() => setReplace(false)} title="Replace all data?" action="Replace"
-        body="A safety copy of your current data is downloaded first. Then everything is replaced by this backup."
-        onConfirm={async () => { await download(await exportAll()); const r = await restore(pending!, 'replace'); setReplace(false); setPending(null); setDone(`Replaced: ${r.added} records restored.`); }} />
+        body="A safety copy of your current data is kept inside the app first (Settings → Safety copies). Then everything is replaced by this backup."
+        onConfirm={async () => { const r = await restore(pending!, 'replace'); setReplace(false); setPending(null); setDone(`Replaced: ${r.added} records restored. A safety copy of the previous data was kept.`); }} />
       <Confirm open={wipe} onClose={() => setWipe(false)} title="Delete everything?" action="Delete all data"
         body="All workouts, runs, measurements, meals and settings on this device are deleted. Export a backup first if you might want them. The app restarts with the starting baseline."
         onConfirm={async () => { await deleteEverything(); location.hash = '#/overview'; location.reload(); }} />

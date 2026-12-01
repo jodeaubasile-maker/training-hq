@@ -1,16 +1,17 @@
 import { useState } from 'preact/hooks';
 import { allTemplates, dayPlan, doneSessions, exerciseMap, inProgressSession, plannedTemplateId, plannedTitle } from '../../data/queries';
 import { useLive } from '../../data/repos';
-import { formatDay, today } from '../../domain/dates';
+import { formatDay } from '../../domain/dates';
 import { sessionStats } from '../../domain/gym';
 import { fmtInt } from '../../domain/numbers';
 import { navigate } from '../../router';
 import { IconChevron } from '../../ui/icons';
 import { Card, EmptyState, Section, Sheet } from '../../ui/kit';
 import { startSession } from './gymActions';
+import { useToday } from '../../ui/useToday';
 
 export function GymPane() {
-  const t = today();
+  const t = useToday();
   const data = useLive(async () => ({
     current: await inProgressSession(),
     plan: await dayPlan(t),

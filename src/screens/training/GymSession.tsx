@@ -6,7 +6,7 @@ import type { Exercise, GymExercise, GymSession, GymSet, TemplateExercise } from
 import { formatDay } from '../../domain/dates';
 import { lastPerformance, personalRecords, progressionSuggestion, restRemaining } from '../../domain/gym';
 import { navigate } from '../../router';
-import { Stepper } from '../../ui/fields';
+import { Stepper, TextArea } from '../../ui/fields';
 import { IconBack, IconCheck, IconMore, IconPlus, IconTimer } from '../../ui/icons';
 import { Card, Sheet } from '../../ui/kit';
 import { clearRest, readRest, setRest, updateSession } from './gymActions';
@@ -191,10 +191,7 @@ export function GymSessionScreen({ id }: { id: string }) {
           target={template?.exercises.find((t) => t.exerciseId === gx.exerciseId)} onUpdate={update} onMenu={() => setMenu(i)} />;
       })}
       <button class="btn block" onClick={() => setPicker(true)}><IconPlus /> Add exercise</button>
-      <div class="field">
-        <label for="notes">Workout notes</label>
-        <textarea id="notes" class="input" placeholder="How did it feel?" value={session.notes} onInput={(e) => update((s) => { s.notes = (e.target as HTMLTextAreaElement).value; })} />
-      </div>
+      <TextArea id="notes" label="Workout notes" placeholder="How did it feel?" value={session.notes} onChange={(v) => update((s) => { s.notes = v; })} />
       <button class="btn primary block" onClick={finish} disabled={doneCount === 0}>Finish workout</button>
       <button class="btn ghost danger block" onClick={() => setConfirmDiscard(true)}>Discard workout</button>
 

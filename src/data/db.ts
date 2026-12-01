@@ -71,7 +71,7 @@ export async function openDb(schemas = SCHEMAS): Promise<THQ> {
       if (probe.verno < target) {
         const data: Record<string, unknown[]> = {};
         for (const t of probe.tables) if (t.name !== 'migrationSnapshots') data[t.name] = await t.toArray();
-        snapshot = { fromVersion: probe.verno, json: JSON.stringify({ schemaVersion: probe.verno, data }) };
+        snapshot = { fromVersion: probe.verno, json: JSON.stringify({ app: 'training-hq', schemaVersion: probe.verno, exportedAt: new Date().toISOString(), data }) };
       }
     } finally {
       probe.close();

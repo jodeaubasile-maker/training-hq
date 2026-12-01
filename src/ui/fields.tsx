@@ -1,13 +1,17 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { parseDecimal } from '../domain/numbers';
 
 const show = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v));
 
-/** Numeric input that accepts "72,5" and "72.5". Emits null when empty/invalid. */
+/**
+ * Numeric input that accepts "72,5" and "72.5". Emits null when empty/invalid.
+ * While focused, the user's text is authoritative: late values from storage are ignored until blur.
+ */
 export function NumberField(props: { value: number | null | undefined; onChange: (v: number | null) => void; label?: string; placeholder?: string; id?: string; class?: string; integer?: boolean; ariaLabel?: string }) {
   const [text, setText] = useState(show(props.value));
+  const focused = useRef(false);
   useEffect(() => {
-    if (parseDecimal(text) !== (props.value ?? null)) setText(show(props.value));
+    if (!focused.current && parseDecimal(text) !== (props.value ?? null)) setText(show(props.value));
   }, [props.value]);
   const input = (
     <input
@@ -24,7 +28,8 @@ export function NumberField(props: { value: number | null | undefined; onChange:
         const n = parseDecimal(t);
         props.onChange(n === null ? null : props.integer ? Math.round(n) : n);
       }}
-      onFocus={(e) => (e.target as HTMLInputElement).select()}
+      onFocus={(e) => { focused.current = true; (e.target as HTMLInputElement).select(); }}
+      onBlur={() => { focused.current = false; setText(show(props.value)); }}
     />
   );
   if (!props.label) return input;
@@ -32,6 +37,22 @@ export function NumberField(props: { value: number | null | undefined; onChange:
     <div class="field">
       <label for={props.id}>{props.label}</label>
       {input}
+    </div>
+  );
+}
+
+/** Textarea bound to stored data; keeps the user's text while focused (no stale overwrites). */
+export function TextArea(props: { value: string; onChange: (v: string) => void; label: string; id: string; placeholder?: string }) {
+  const [text, setText] = useState(props.value);
+  const focused = useRef(false);
+  useEffect(() => { if (!focused.current) setText(props.value); }, [props.value]);
+  return (
+    <div class="field">
+      <label for={props.id}>{props.label}</label>
+      <textarea id={props.id} class="input" placeholder={props.placeholder} value={text}
+        onFocus={() => { focused.current = true; }}
+        onBlur={() => { focused.current = false; props.onChange(text); }}
+        onInput={(e) => { const v = (e.target as HTMLTextAreaElement).value; setText(v); props.onChange(v); }} />
     </div>
   );
 }

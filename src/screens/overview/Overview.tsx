@@ -1,7 +1,7 @@
 import { db } from '../../data/db';
 import { exerciseMap, profile, weeklyTemplate } from '../../data/queries';
 import { useLive } from '../../data/repos';
-import { addDays, dayRange, formatDay, today, weekday, weekStart } from '../../domain/dates';
+import { addDays, dayRange, formatDay, weekday, weekStart } from '../../domain/dates';
 import { sessionStats } from '../../domain/gym';
 import { buildInsights, type Insight } from '../../domain/insights';
 import { fmt, fmtInt } from '../../domain/numbers';
@@ -14,11 +14,12 @@ import { PredictionCard } from '../training/RunPane';
 import { BackupBanner } from '../settings/Settings';
 import { IconChevron, IconSettings } from '../../ui/icons';
 import { Card, Delta, EmptyState, Header, ProgressBar, Ring, Section, Stat } from '../../ui/kit';
+import { useToday } from '../../ui/useToday';
 
 const TONE_COLOR: Record<Insight['tone'], string> = { caution: 'var(--nutrition)', positive: 'var(--accent)', neutral: 'var(--muted)' };
 
 export function Overview() {
-  const t = today();
+  const t = useToday();
   const d = useLive(async () => {
     const wk = weekStart(t);
     const [wt, prof, ex] = await Promise.all([weeklyTemplate(), profile(), exerciseMap()]);

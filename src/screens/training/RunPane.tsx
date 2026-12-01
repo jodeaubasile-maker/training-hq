@@ -2,18 +2,19 @@ import { db } from '../../data/db';
 import { profile } from '../../data/queries';
 import { useLive } from '../../data/repos';
 import { RUN_TYPES } from '../../data/types';
-import { daysBetween, formatDay, keyToDate, monthName, today } from '../../domain/dates';
+import { daysBetween, formatDay, keyToDate, monthName } from '../../domain/dates';
 import { formatDuration, formatPace, RACE_DATE, TARGET_PACE_SEC } from '../../domain/pace';
 import { avgPaceByType, bestPrediction, longestRun, monthlyKm, runPRs, weeklyKm } from '../../domain/running';
 import { BarChart } from '../../ui/charts/BarChart';
 import { LineChart } from '../../ui/charts/LineChart';
 import { IconChevron, IconPlus } from '../../ui/icons';
 import { Card, EmptyState, Section, Stat } from '../../ui/kit';
+import { useToday } from '../../ui/useToday';
 
 const typeLabel = (t: string) => RUN_TYPES.find((x) => x.value === t)?.label ?? t;
 
 export function PredictionCard() {
-  const t = today();
+  const t = useToday();
   const d = useLive(async () => ({ runs: await db.runs.toArray(), prof: await profile() }), []);
   if (!d?.prof) return null;
   const p = bestPrediction(d.runs, d.prof, t);
@@ -34,7 +35,7 @@ export function PredictionCard() {
 }
 
 export function RunPane() {
-  const t = today();
+  const t = useToday();
   const runs = useLive(() => db.runs.orderBy('date').toArray(), []);
   if (!runs) return null;
   const weeks = weeklyKm(runs, 12, t);
@@ -105,7 +106,7 @@ export function RunPane() {
 }
 
 export function BikePane() {
-  const t = today();
+  const t = useToday();
   const rides = useLive(() => db.rides.orderBy('date').reverse().toArray(), []);
   if (!rides) return null;
   const wk = weeklyKm(rides.map((r) => ({ ...r, distanceKm: r.durationSec / 60 } as never)), 12, t);

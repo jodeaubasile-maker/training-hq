@@ -52,7 +52,7 @@ For each row in the table, add these actions:
       - `type` (Text): the name from the table
       - `start` (Text): first *Formatted Date*
       - `end` (Text): second *Formatted Date*
-      - `value` (Text): *Value* of *Repeat Item*
+      - `value` (**Number**): *Value* of *Repeat Item* (as a Number field, so regional formats like "12.011" can't be misread)
       - `unit` (Text): *Unit* of *Repeat Item*
    4. **Add to Variable** `Samples`
 3. **End Repeat**
@@ -80,7 +80,7 @@ Same block, but **Group By: None**, for:
 
 ### 4. Sleep
 
-1. **Find Health Samples** where *Type* is **Sleep Analysis**, *Start Date* is in the last `7` days, and **Value is not In Bed**.
+1. **Find Health Samples** where *Type* is **Sleep Analysis**, *Start Date* is in the last `7` days, and *Value* **is any of** the asleep stages: **Asleep**, **Core**, **Deep**, **REM** (exclude **In Bed** and **Awake**; otherwise awake time counts as sleep).
 2. **Repeat with Each** → **Dictionary**: `type` = `sleep`, `start` and `end` = formatted dates, `value` = *Duration* of *Repeat Item* **in minutes**, `unit` = `min` → **Add to Variable** `Samples`.
 
 TRAINING HQ adds up the asleep segments that end on each date to get that night's sleep.
@@ -156,7 +156,7 @@ The app tolerates what Shortcuts produces:
 | "That isn't a TRAINING HQ Sync payload" | Check step 6. The outer dictionary needs `source` = `thq-shortcut` and `version` = `1`, and the clipboard must hold the **Text** of that dictionary. |
 | "made by a newer version" | Update TRAINING HQ (open it while online; it updates itself). |
 | A metric never appears | iOS permission was denied, or your devices don't record it. Check *Settings → Health → Data Access & Devices → Shortcuts*. |
-| Sleep looks too long | Make sure the sleep step filters out **In Bed**. |
+| Sleep looks too long | Make sure the sleep step keeps only the asleep stages (not **In Bed** or **Awake**). |
 | Paste prompt doesn't appear | Use **Paste manually** or **Import file**. |
 
 ---

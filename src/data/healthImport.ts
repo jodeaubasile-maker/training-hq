@@ -34,7 +34,10 @@ export function parseShortcutDate(s: string): Date | null {
 function normaliseValue(type: SampleType, raw: number | string, unitIn?: string): number | null {
   const text = String(raw).toLowerCase();
   const unit = (unitIn ?? '').toLowerCase() || (text.match(/[a-z%/]+/)?.[0] ?? '');
-  let v = parseDecimal(raw);
+  // Whole-number types: "12.011" / "12,011" / "12 011" are thousands groupings (regional formats), not decimals.
+  const grouped = String(raw).trim().replace(/\s*[a-zA-Z%/]+$/, '').match(/^(\d{1,3})((?:[.,\s\u00A0\u202F]\d{3})+)$/);
+  const countType = type === 'steps' || type === 'activeEnergy' || type === 'restingEnergy';
+  let v = countType && grouped ? Number(grouped[1] + grouped[2].replace(/[^\d]/g, '')) : parseDecimal(raw);
   if (v === null) return null;
   switch (type) {
     case 'weight': case 'leanMass': if (unit.startsWith('lb') || text.includes('lb')) v *= 0.45359237; break;
@@ -114,7 +117,9 @@ async function run(samples: NormalizedSample[], write: boolean): Promise<ImportS
   }
 
   // Workouts → pending runs/rides the user completes with type and effort.
-  const knownStarts = [...(await db.runs.toArray()), ...(await db.rides.toArray())].map((x) => x.startedAt).filter(Boolean).map((x) => new Date(x!).getTime());
+  const existingRuns = await db.runs.toArray();
+  const knownStarts = [...existingRuns, ...(await db.rides.toArray())].map((x) => x.startedAt).filter(Boolean).map((x) => new Date(x!).getTime());
+  const enriched: Run[] = [];
   for (const s of samples.filter((x) => x.type === 'workout')) {
     const activity = String(s.meta.activity ?? '').toLowerCase();
     const durationSec = Math.round((s.end.getTime() - s.start.getTime()) / 1000);
@@ -123,6 +128,16 @@ async function run(samples: NormalizedSample[], write: boolean): Promise<ImportS
     const avgHr = s.meta.avgHr !== undefined ? parseDecimal(s.meta.avgHr as string) : null;
     if (activity.includes('run')) {
       if (!distanceKm) { sum.skipped.push({ type: 'workout', reason: 'Run without distance' }); continue; }
+      // Same run already logged by hand: enrich it instead of counting the kilometres twice.
+      const match = existingRuns.find((r) => r.date === s.date && !r.startedAt && Math.abs(r.distanceKm - distanceKm) <= distanceKm * 0.05);
+      if (match) {
+        sum.workoutsDuplicate++;
+        match.startedAt = s.start.toISOString();
+        if (match.avgHr === null && avgHr) match.avgHr = Math.round(avgHr);
+        enriched.push({ ...match, updatedAt: now });
+        knownStarts.push(s.start.getTime());
+        continue;
+      }
       runsW.push({ id: newId(), ...base, date: s.date, startedAt: s.start.toISOString(), distanceKm, durationSec, type: 'easy', mode: activity.includes('indoor') || activity.includes('treadmill') ? 'treadmill' : 'outdoor', avgHr: avgHr ? Math.round(avgHr) : null, maxHr: null, elevationM: null, rpe: null, notes: '', intervals: null, pendingDetails: true });
     } else if (activity.includes('cycl') || activity.includes('bik')) {
       ridesW.push({ id: newId(), ...base, date: s.date, startedAt: s.start.toISOString(), durationSec, distanceKm, avgSpeedKmh: distanceKm ? rnd(distanceKm / (durationSec / 3600), 1) : null, avgHr: avgHr ? Math.round(avgHr) : null, powerW: null, intensity: null, calories: null, indoor: activity.includes('indoor'), notes: '', pendingDetails: true });
@@ -135,7 +150,7 @@ async function run(samples: NormalizedSample[], write: boolean): Promise<ImportS
     await db.transaction('rw', [db.dailyHealth, db.bodyMetrics, db.runs, db.rides, db.importLog], async () => {
       await db.dailyHealth.bulkPut(dailyW);
       await db.bodyMetrics.bulkPut(bodyW);
-      await db.runs.bulkPut(runsW);
+      await db.runs.bulkPut([...runsW, ...enriched]);
       await db.rides.bulkPut(ridesW);
       await db.importLog.add({ id: newId(), ...base, at: now, kind: 'health', summary: `${sum.bodyNew} body, ${sum.daysUpdated} days, ${sum.workoutsNew} workouts` });
     });

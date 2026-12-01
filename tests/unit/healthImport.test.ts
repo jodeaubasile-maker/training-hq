@@ -68,3 +68,31 @@ describe('import', () => {
     expect((await db.dailyHealth.get('2026-12-02:apple-health'))!.steps).toBe(10234);
   });
 });
+
+describe('review fixes', () => {
+  const one = (type: string, value: string, unit: string) => parseHealthPayload(JSON.stringify({ source: 'thq-shortcut', version: 1, samples: [{ type, start: '2026-12-01T00:00:00+01:00', end: '2026-12-01T23:00:00+01:00', value, unit }] }));
+  it('reads dot-grouped thousands for count types', () => {
+    const s = one('steps', '12.011', 'count');
+    expect(s.ok && s.samples[0].value).toBe(12011);
+    const e = one('activeEnergy', '2.510', 'kJ');
+    expect(e.ok && e.samples[0].value).toBe(600);
+    const c = one('steps', '1.234,0', 'count');
+    expect(c.ok && c.samples[0].value).toBe(1234);
+  });
+  it('still reads decimal weights', () => {
+    const w = one('weight', '85.4', 'kg');
+    expect(w.ok && w.samples[0].value).toBe(85.4);
+  });
+  it('a workout matching a manually logged run is not imported twice', async () => {
+    await db.runs.put({ id: 'manual-run', createdAt: '', updatedAt: '', source: 'manual', date: '2026-12-06', distanceKm: 8.2, durationSec: 2650, type: 'long', mode: 'outdoor', avgHr: null, maxHr: null, elevationM: null, rpe: 6, notes: '', intervals: null, pendingDetails: false });
+    const r = parseHealthPayload(text);
+    if (!r.ok) throw new Error('parse');
+    const s = await applyImport(r.samples);
+    expect(s.workoutsNew).toBe(0);
+    expect(s.workoutsDuplicate).toBe(1);
+    expect(await db.runs.count()).toBe(1);
+    const run = (await db.runs.get('manual-run'))!;
+    expect(run).toMatchObject({ type: 'long', rpe: 6, avgHr: 148 });
+    expect(run.startedAt).toBeTruthy();
+  });
+});

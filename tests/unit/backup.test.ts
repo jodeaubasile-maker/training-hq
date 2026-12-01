@@ -71,3 +71,11 @@ describe('backup', () => {
     expect(await seedIfEmpty()).toBe(true);
   });
 });
+
+it('replace keeps an in-database safety snapshot of the data it replaced', async () => {
+  const b = await exportAll();
+  await addRun({ id: 'before-replace' });
+  await restore(b, 'replace');
+  const snaps = await db.migrationSnapshots.toArray();
+  expect(snaps.some((s) => s.json.includes('before-replace'))).toBe(true);
+});

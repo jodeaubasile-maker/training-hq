@@ -13,6 +13,7 @@ import { bucket, mergeDaily, type Point, type Range } from '../../domain/trend';
 import { BarChart } from '../../ui/charts/BarChart';
 import { LineChart } from '../../ui/charts/LineChart';
 import { Card, Delta, EmptyState, Header, Section, Segmented } from '../../ui/kit';
+import { useToday } from '../../ui/useToday';
 
 const X = (k: string) => keyToDate(k.length === 7 ? k + '-01' : k).getTime();
 const xFmt = (x: number) => formatDay(new Date(x).toISOString().slice(0, 10), 'dm');
@@ -28,7 +29,7 @@ function Trend({ title, pts, color, range, digits = 1, goal, unit = '' }: { titl
 }
 
 export function Progress() {
-  const t = today();
+  const t = useToday();
   const [period, setPeriod] = useState<'week' | 'month' | 'baseline'>('week');
   const [range, setRange] = useState<Range>('W');
   const [exId, setExId] = useState('bench-press');

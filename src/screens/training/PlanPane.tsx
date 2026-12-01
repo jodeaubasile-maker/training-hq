@@ -4,12 +4,13 @@ import { rebuildFromToday } from '../../data/plan';
 import { allTemplates, dayPlan, weeklyTemplate } from '../../data/queries';
 import { repo, useLive } from '../../data/repos';
 import type { DayType, PlannedSession, WeeklyTemplate } from '../../data/types';
-import { addDays, dayRange, formatDay, today, weekStart } from '../../domain/dates';
+import { addDays, dayRange, formatDay, weekStart } from '../../domain/dates';
 import { fmt } from '../../domain/numbers';
 import { formatPace, RACE_DATE } from '../../domain/pace';
 import { NumberField } from '../../ui/fields';
 import { IconBack, IconChevron } from '../../ui/icons';
 import { Card, Chip, Sheet } from '../../ui/kit';
+import { useToday } from '../../ui/useToday';
 
 export const DAY_TYPES: { value: DayType; label: string }[] = [
   { value: 'upper', label: 'Upper body' }, { value: 'intervals', label: 'Intervals' }, { value: 'recovery', label: 'Recovery' },
@@ -68,7 +69,7 @@ function WeeklyEditor({ onClose }: { onClose: () => void }) {
 }
 
 export function PlanPane() {
-  const t = today();
+  const t = useToday();
   const [week, setWeek] = useState(weekStart(t));
   const [edit, setEdit] = useState<PlannedSession | null>(null);
   const [weekly, setWeekly] = useState(false);

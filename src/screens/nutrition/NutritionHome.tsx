@@ -11,6 +11,7 @@ import { BarChart } from '../../ui/charts/BarChart';
 import { IconBack, IconChevron, IconPlus, IconTrash } from '../../ui/icons';
 import { Card, Header, ProgressBar, Ring, Section } from '../../ui/kit';
 import { MealSheet, meals, SLOTS } from './MealForm';
+import { useToday } from '../../ui/useToday';
 
 const water = repo(db.water);
 const DISMISS = 'thq.kcalSuggestionDismissed';
@@ -25,7 +26,7 @@ function Macro({ id, label, value, target, color, range }: { id: string; label: 
 }
 
 function Suggestion() {
-  const t = today();
+  const t = useToday();
   const data = useLive(async () => {
     const weighIns = (await db.bodyMetrics.toArray()).filter((m) => m.weightKg !== null).map((m) => ({ date: m.date, value: m.weightKg! }));
     const checks = (await db.checkins.where('date').between(addDays(t, -6), t, true, true).toArray());
@@ -60,7 +61,10 @@ function Suggestion() {
 }
 
 export function NutritionHome() {
-  const [date, setDate] = useState(today());
+  const t = useToday();
+  const [picked, setPicked] = useState<string | null>(null);
+  const date = picked && picked < t ? picked : t;
+  const setDate = (k: string) => setPicked(k >= t ? null : k);
   const [adding, setAdding] = useState<MealSlot | null>(null);
   const data = useLive(async () => {
     const wt = await weeklyTemplate();
@@ -79,7 +83,7 @@ export function NutritionHome() {
   const remaining = tg.kcal - tot.kcal;
   const waterMl = data.water.reduce((a, w) => a + w.ml, 0);
   const wk = weeklySummary(data.weekMeals, data.wt, data.plan, weekStart(date));
-  const isToday = date === today();
+  const isToday = date === t;
   return (
     <>
       <Header title="Nutrition" sub={isToday ? 'Today' : formatDay(date, 'long')} action={

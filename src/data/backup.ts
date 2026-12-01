@@ -7,12 +7,19 @@ export type Backup = { app: 'training-hq'; schemaVersion: number; exportedAt: st
 type Rec = { id: string; updatedAt?: string };
 const table = (name: string) => (db as unknown as Record<string, Table<Rec, string>>)[name];
 
-export async function exportAll(): Promise<Backup> {
+/** Reads everything (no side effects). */
+export async function buildBackup(): Promise<Backup> {
   const data: Record<string, unknown[]> = {};
   for (const s of DATA_STORES) data[s] = await table(s).toArray();
-  const now = new Date().toISOString();
-  await db.settings.update('app', { lastBackupAt: now });
-  return { app: 'training-hq', schemaVersion: SCHEMA_VERSION, exportedAt: now, data };
+  return { app: 'training-hq', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), data };
+}
+
+export const markBackedUp = () => db.settings.update('app', { lastBackupAt: new Date().toISOString() });
+
+export async function exportAll(): Promise<Backup> {
+  const b = await buildBackup();
+  await markBackedUp();
+  return b;
 }
 
 export function validateBackup(json: unknown): { ok: true; backup: Backup } | { ok: false; error: string } {
@@ -33,8 +40,17 @@ export function validateBackup(json: unknown): { ok: true; backup: Backup } | { 
 export async function restore(backup: Backup, mode: 'merge' | 'replace'): Promise<{ added: number; updated: number; skipped: number }> {
   const res = { added: 0, updated: 0, skipped: 0 };
   const stores = DATA_STORES.map(table);
-  await db.transaction('rw', stores, async () => {
-    if (mode === 'replace') for (const t of stores) await t.clear();
+  await db.transaction('rw', [...stores, db.migrationSnapshots], async () => {
+    if (mode === 'replace') {
+      // Safety copy inside the app before anything is cleared (cannot be cancelled or lost like a download).
+      const data: Record<string, unknown[]> = {};
+      for (const n of DATA_STORES) data[n] = await table(n).toArray();
+      const at = new Date().toISOString();
+      await db.migrationSnapshots.put({ id: `safety-${at}`, createdAt: at, updatedAt: at, source: 'manual', at, fromVersion: SCHEMA_VERSION, json: JSON.stringify({ app: 'training-hq', schemaVersion: SCHEMA_VERSION, exportedAt: at, data }) });
+      const all = await db.migrationSnapshots.orderBy('at').toArray();
+      if (all.length > 3) await db.migrationSnapshots.bulkDelete(all.slice(0, all.length - 3).map((x) => x.id));
+      for (const t of stores) await t.clear();
+    }
     for (const name of DATA_STORES) {
       const rows = (backup.data[name] ?? []) as Rec[];
       for (const r of rows) {

@@ -2,9 +2,10 @@ import { useState } from 'preact/hooks';
 import { db } from '../../data/db';
 import { repo, useLive } from '../../data/repos';
 import type { CheckIn } from '../../data/types';
-import { addDays, today, type DayKey } from '../../domain/dates';
+import { addDays, type DayKey } from '../../domain/dates';
 import { RECOVERY_LABEL, recoverySuggestion, type RecoveryLevel } from '../../domain/recovery';
 import { Card } from '../../ui/kit';
+import { useToday } from '../../ui/useToday';
 
 const checkins = repo(db.checkins);
 const FIELDS: { k: 'sleepQuality' | 'fatigue' | 'soreness' | 'motivation' | 'hunger'; label: string; low: string; high: string }[] = [
@@ -33,7 +34,7 @@ export async function computeRecovery(t: DayKey) {
 }
 
 export function CheckInCard({ compact = false }: { compact?: boolean }) {
-  const t = today();
+  const t = useToday();
   const data = useLive(() => computeRecovery(t), [t]);
   const [draft, setDraft] = useState<Partial<CheckIn> | null>(null);
   const [open, setOpen] = useState(!compact);
