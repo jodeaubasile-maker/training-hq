@@ -5,6 +5,7 @@ process.env.TZ = 'Europe/Madrid';
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 30_000,
+  expect: { timeout: 5_000 },
   workers: 2,
   reporter: 'line',
   use: {

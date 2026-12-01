@@ -21,12 +21,21 @@ export function match(pattern: string, path: string): Record<string, string> | n
   return params;
 }
 
+let current: Route = parseHash(typeof location === 'undefined' ? '' : location.hash);
+const subs = new Set<(r: Route) => void>();
+if (typeof window !== 'undefined') {
+  addEventListener('hashchange', () => {
+    current = parseHash(location.hash);
+    subs.forEach((f) => f(current));
+  });
+}
+
 export function useRoute(): Route {
-  const [route, setRoute] = useState(() => parseHash(location.hash));
+  const [route, setRoute] = useState(current);
   useEffect(() => {
-    const on = () => setRoute(parseHash(location.hash));
-    addEventListener('hashchange', on);
-    return () => removeEventListener('hashchange', on);
+    subs.add(setRoute);
+    if (route !== current) setRoute(current);
+    return () => { subs.delete(setRoute); };
   }, []);
   return route;
 }
