@@ -32,11 +32,21 @@ export async function computeRecovery(t: DayKey) {
   return { checkin, result: recoverySuggestion({ checkin, daily: merged, recentHard: [...hardRuns, ...hardGym], today: t, plannedToday }) };
 }
 
-export function CheckInCard() {
+export function CheckInCard({ compact = false }: { compact?: boolean }) {
   const t = today();
   const data = useLive(() => computeRecovery(t), [t]);
   const [draft, setDraft] = useState<Partial<CheckIn> | null>(null);
+  const [open, setOpen] = useState(!compact);
   if (!data) return null;
+  if (!open && !data.checkin) {
+    return (
+      <button type="button" class="card tight row" style={{ width: '100%', textAlign: 'left' }} onClick={() => setOpen(true)}>
+        <span class="dot" style={{ background: 'var(--accent)' }} />
+        <span style={{ flex: 1 }}><b>Morning check-in</b><div class="xs muted">10 seconds · sleep, fatigue, soreness, motivation, hunger</div></span>
+        <span class="btn sm primary">Check in</span>
+      </button>
+    );
+  }
   const editing = draft !== null || !data.checkin;
   const d = draft ?? data.checkin ?? {};
   return (

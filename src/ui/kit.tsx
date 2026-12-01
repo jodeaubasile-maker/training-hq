@@ -34,7 +34,7 @@ export function Stat(props: { value: string | number | null | undefined; unit?: 
   return (
     <div class={`stat ${props.size ?? 'md'}`} data-testid={props.testId}>
       <div class="row" style={{ gap: '8px', alignItems: 'baseline' }}>
-        <span class="value" style={props.color ? { color: props.color } : undefined}>{shown}</span>
+        <span class="value" style={props.color && shown !== '—' ? { color: props.color } : undefined}>{shown}</span>
         {shown !== '—' && props.unit && <span class="unit">{props.unit}</span>}
         {props.delta}
       </div>

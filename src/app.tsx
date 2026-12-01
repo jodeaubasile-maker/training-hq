@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { match, useRoute, type Route } from './router';
+import { Overview } from './screens/overview/Overview';
 import { HealthSync } from './screens/health/HealthSync';
 import { HealthHome } from './screens/health/HealthHome';
 import { NutritionHome } from './screens/nutrition/NutritionHome';
@@ -17,7 +18,7 @@ type RouteDef = [pattern: string, render: (p: Record<string, string>, r: Route) 
 
 /** First match wins: list literal paths before parameterised ones. */
 export const routes: RouteDef[] = [
-  ['/overview', () => <Header title="Overview" />],
+  ['/overview', () => <Overview />],
   ['/training', (_, r) => <TrainingHome tab={(r.query.get('tab') as TrainingTab) || 'gym'} />],
   ['/training/gym/:id', (p) => <GymSessionScreen id={p.id} />],
   ['/training/gym/:id/summary', (p) => <GymSummary id={p.id} />],

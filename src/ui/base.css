@@ -120,3 +120,4 @@ textarea.input { padding: 12px 14px; min-height: 80px; resize: vertical; }
 .btn.sm svg { width: 16px; height: 16px; }
 .item > svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
 .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.card-title svg { width: 18px; height: 18px; color: var(--faint); }
