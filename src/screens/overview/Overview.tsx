@@ -1,4 +1,3 @@
-import type { ComponentChildren } from 'preact';
 import { db } from '../../data/db';
 import { exerciseMap, profile, weeklyTemplate } from '../../data/queries';
 import { useLive } from '../../data/repos';
@@ -12,11 +11,9 @@ import { RECOVERY_LABEL } from '../../domain/recovery';
 import { mergeDaily, trendSummary } from '../../domain/trend';
 import { CheckInCard, computeRecovery, LEVEL_COLOR } from '../health/CheckIn';
 import { PredictionCard } from '../training/RunPane';
+import { BackupBanner } from '../settings/Settings';
 import { IconChevron, IconSettings } from '../../ui/icons';
 import { Card, Delta, EmptyState, Header, ProgressBar, Ring, Section, Stat } from '../../ui/kit';
-
-/** Optional banner slot (backup reminder) filled by the settings module. */
-export const OverviewSlots: { banner?: () => ComponentChildren } = {};
 
 const TONE_COLOR: Record<Insight['tone'], string> = { caution: 'var(--nutrition)', positive: 'var(--accent)', neutral: 'var(--muted)' };
 
@@ -66,7 +63,7 @@ export function Overview() {
     <>
       <Header title="Overview" sub={formatDay(t, 'long')} action={<a class="icon-btn" href="#/settings" aria-label="Settings"><IconSettings /></a>} />
       <div class="stack">
-        {OverviewSlots.banner?.()}
+        <BackupBanner />
 
         <Card class="hero" testId="ov-today">
           <div class="row" style={{ alignItems: 'flex-start' }}>

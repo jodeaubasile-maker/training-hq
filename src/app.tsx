@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { match, useRoute, type Route } from './router';
+import { PermissionsScreen, SettingsScreen } from './screens/settings/Settings';
 import { Progress } from './screens/progress/Progress';
 import { Overview } from './screens/overview/Overview';
 import { HealthSync } from './screens/health/HealthSync';
@@ -13,7 +14,6 @@ import { RunLogScreen } from './screens/training/RunLog';
 import { TemplateEditor } from './screens/training/TemplateEditor';
 import { TrainingHome, type TrainingTab } from './screens/training/TrainingHome';
 import { BottomNav } from './ui/BottomNav';
-import { Header } from './ui/kit';
 
 type RouteDef = [pattern: string, render: (p: Record<string, string>, r: Route) => ComponentChildren];
 
@@ -33,7 +33,8 @@ export const routes: RouteDef[] = [
   ['/health/sync', () => <HealthSync />],
   ['/nutrition', () => <NutritionHome />],
   ['/progress', () => <Progress />],
-  ['/settings', () => <Header title="Settings" />],
+  ['/settings', () => <SettingsScreen />],
+  ['/settings/permissions', () => <PermissionsScreen />],
 ];
 
 export function App() {
