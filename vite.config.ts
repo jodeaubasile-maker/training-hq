@@ -12,7 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,webmanifest,json}'],
+        maximumFileSizeToCacheInBytes: 3_000_000,
         globIgnores: ['ocr/**'],
         navigateFallback: 'index.html',
         // The text-recognition engine (~5 MB) is cached on first use, then works offline.

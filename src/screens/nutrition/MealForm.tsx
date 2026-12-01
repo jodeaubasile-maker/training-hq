@@ -7,6 +7,7 @@ import type { DayKey } from '../../domain/dates';
 import { addDays } from '../../domain/dates';
 import { NumberField } from '../../ui/fields';
 import { Chip, Segmented, Sheet } from '../../ui/kit';
+import { DescribeMeal } from './DescribeMeal';
 
 export const meals = repo(db.meals);
 export const foods = repo(db.foods);
@@ -68,7 +69,7 @@ export function MealSheet({ date, slot: initialSlot, onClose }: { date: DayKey; 
   const saved = useLive(() => db.foods.toArray(), []);
   const recent = useLive(async () => (await db.meals.orderBy('date').reverse().limit(60).toArray()), []);
   const yesterday = useLive(() => db.meals.where('date').equals(addDays(date, -1)).toArray(), [date]);
-  const [mode, setMode] = useState<'quick' | 'mine' | 'search'>('quick');
+  const [mode, setMode] = useState<'describe' | 'quick' | 'mine' | 'search'>('describe');
   const [slot, setSlot] = useState<MealSlot>(initialSlot);
   const [d, setD] = useState<Draft>(empty);
   const [saveFood, setSaveFood] = useState(false);
@@ -110,7 +111,16 @@ export function MealSheet({ date, slot: initialSlot, onClose }: { date: DayKey; 
     <Sheet open onClose={onClose} title="Add food">
       <div class="stack">
         <div class="chips">{SLOTS.map((s) => <Chip on={slot === s.value} onClick={() => setSlot(s.value)}>{s.label}</Chip>)}</div>
-        <Segmented label="Source" value={mode} onChange={(m) => { setMode(m); setPicked(null); }} options={[{ value: 'quick', label: 'Quick add' }, { value: 'mine', label: 'My foods' }, ...(settings?.foodDbEnabled ? [{ value: 'search' as const, label: 'Search' }] : [])]} />
+        <Segmented label="Source" value={mode} onChange={(m) => { setMode(m); setPicked(null); }} options={[{ value: 'describe', label: 'Describe' }, { value: 'quick', label: 'Quick add' }, { value: 'mine', label: 'My foods' }, ...(settings?.foodDbEnabled ? [{ value: 'search' as const, label: 'Search' }] : [])]} />
+
+        {mode === 'describe' && (
+          <DescribeMeal onAdd={async (list) => {
+            const now = new Date();
+            const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            for (const m of list) await meals.put({ date, time, slot, name: m.name, kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fat, foodId: null, grams: m.grams });
+            onClose();
+          }} />
+        )}
 
         {mode === 'mine' && (
           <div class="stack" style={{ gap: 8 }}>

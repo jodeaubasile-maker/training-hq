@@ -9,6 +9,7 @@ test('a meal added after midnight on a page left open lands on the new day', asy
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(page.getByTestId('kcal-target')).toContainText('2,500');
   await page.getByRole('button', { name: 'Add to Snack' }).click();
+  await page.getByRole('button', { name: 'Quick add' }).click();
   await page.getByLabel('Name').fill('Late toast');
   await page.getByLabel('Calories (kcal)').fill('200');
   await page.getByRole('button', { name: 'Add food' }).click();

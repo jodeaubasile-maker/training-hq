@@ -43,6 +43,7 @@ test('a full Monday: check-in, gym, run, intervals, ride, food, sync, backup rou
   // Food + water
   await go(page, '#/nutrition');
   await page.getByRole('button', { name: 'Add to Breakfast' }).click();
+  await page.getByRole('button', { name: 'Quick add' }).click();
   await page.getByLabel('Name').fill('Oats & skyr');
   await page.getByLabel('Calories (kcal)').fill('520');
   await page.getByLabel('Protein (g)').fill('42');

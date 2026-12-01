@@ -6,6 +6,7 @@ test('quick-add a meal updates ring, protein and water', async ({ page }) => {
   await go(page, '#/nutrition');
   await expect(page.getByTestId('kcal-target')).toContainText('2,500');
   await page.getByRole('button', { name: 'Add to Lunch' }).click();
+  await page.getByRole('button', { name: 'Quick add' }).click();
   await page.getByLabel('Name').fill('Chicken rice');
   await page.getByLabel('Calories (kcal)').fill('650');
   await page.getByLabel('Protein (g)').fill('55');
@@ -23,6 +24,7 @@ test('saved food can be re-added from My foods', async ({ page }) => {
   await fresh(page, '2026-12-07T08:00:00');
   await go(page, '#/nutrition');
   await page.getByRole('button', { name: 'Add to Breakfast' }).click();
+  await page.getByRole('button', { name: 'Quick add' }).click();
   await page.getByLabel('Name').fill('Skyr bowl');
   await page.getByLabel('Calories (kcal)').fill('420');
   await page.getByLabel('Protein (g)').fill('40');

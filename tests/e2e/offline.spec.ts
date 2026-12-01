@@ -15,6 +15,7 @@ test('works fully offline after first load', async ({ page, context }) => {
 
   await page.evaluate(() => (location.hash = '#/nutrition'));
   await page.getByRole('button', { name: 'Add to Snack' }).click();
+  await page.getByRole('button', { name: 'Quick add' }).click();
   await page.getByLabel('Name').fill('Offline banana');
   await page.getByLabel('Calories (kcal)').fill('105');
   await page.getByRole('button', { name: 'Add food' }).click();
