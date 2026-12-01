@@ -28,3 +28,14 @@ export function clearRest() {
 export function readRest(): { startedAt: number; duration: number } | null {
   try { return JSON.parse(localStorage.getItem('thq.rest') || 'null'); } catch { return null; }
 }
+
+/** Applies `fn` to the latest stored copy inside a transaction, so rapid edits never overwrite each other. */
+export async function updateSession(id: string, fn: (s: GymSession) => void): Promise<void> {
+  await db.transaction('rw', db.gymSessions, async () => {
+    const cur = await db.gymSessions.get(id);
+    if (!cur) return;
+    fn(cur);
+    cur.updatedAt = new Date().toISOString();
+    await db.gymSessions.put(cur);
+  });
+}

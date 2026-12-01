@@ -24,6 +24,7 @@ test('session survives reload (decimal comma weight)', async ({ page }) => {
   await page.getByRole('button', { name: "Start today's workout" }).click();
   await page.getByLabel('Bench press set 1 weight', { exact: true }).fill('72,5');
   await page.getByRole('button', { name: 'Bench press set 1 done' }).click();
+  await expect(page.getByRole('button', { name: 'Bench press set 1 done' })).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
   await page.getByRole('heading', { level: 1 }).first().waitFor();
   await go(page, '#/training');

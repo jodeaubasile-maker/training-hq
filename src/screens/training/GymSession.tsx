@@ -9,7 +9,7 @@ import { navigate } from '../../router';
 import { Stepper } from '../../ui/fields';
 import { IconBack, IconCheck, IconMore, IconPlus, IconTimer } from '../../ui/icons';
 import { Card, Sheet } from '../../ui/kit';
-import { clearRest, readRest, setRest } from './gymActions';
+import { clearRest, readRest, setRest, updateSession } from './gymActions';
 import { ExercisePicker } from './ExercisePicker';
 
 const fmtW = (w: number | null) => (w === null ? 'BW' : String(w));
@@ -162,11 +162,7 @@ export function GymSessionScreen({ id }: { id: string }) {
   if (session === undefined || !exMap) return <div class="muted">Loading…</div>;
   if (!session) return <div class="empty">Workout not found. <a class="accent" href="#/training">Back to Training</a></div>;
 
-  const update = (fn: (s: GymSession) => void) => {
-    const copy: GymSession = structuredClone(session);
-    fn(copy);
-    void sessions.put({ id: copy.id, exercises: copy.exercises, notes: copy.notes });
-  };
+  const update = (fn: (s: GymSession) => void) => void updateSession(session.id, fn);
   const doneCount = session.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done).length, 0);
   const total = session.exercises.reduce((a, e) => a + e.sets.length, 0);
 
